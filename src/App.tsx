@@ -43,6 +43,8 @@ type Person = {
   networth: number
 }
 
+const SHEET_ACCESS_ERROR = 'Could not load the spreadsheet. Please try again later.'
+
 function getNetWorthColor(networth: number) {
   if (networth < 100000) {
     return '#ff4444'
@@ -93,6 +95,8 @@ function App() {
     onSuccess: async (tokenResponse) => {
       setLoading(true)
       setError('')
+
+      console.log("Success")
 
       try {
         const token = tokenResponse.access_token
@@ -184,13 +188,24 @@ function App() {
           JSON.stringify(sheetData)
         )
       } catch (err) {
-        console.error(err)
-        setError(
-          err instanceof Error ? err.message : 'Something went wrong'
-        )
-      } finally {
-        setLoading(false)
-      }
+  console.error('Google Sheet Error:', err)
+
+  const errorMessage =
+    err instanceof Error ? err.message : ''
+
+  if (
+    errorMessage.toLowerCase().includes('spreadsheet') ||
+    errorMessage.toLowerCase().includes('sheet') ||
+    errorMessage.toLowerCase().includes('permission') ||
+    errorMessage.toLowerCase().includes('access')
+  ) {
+    setError(SHEET_ACCESS_ERROR)
+  } else {
+    setError(errorMessage || 'Something went wrong')
+  }
+} finally {
+  setLoading(false)
+}
     },
 
     onError: () => {
