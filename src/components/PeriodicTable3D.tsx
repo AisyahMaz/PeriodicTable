@@ -91,7 +91,9 @@ const changeLayoutRef = useRef<
       photo.className = 'person-photo'
 
       const name = document.createElement('h3')
-      name.textContent = person.name
+
+name.className = 'person-name'
+name.textContent = person.name
 
       const age = document.createElement('p')
       age.textContent = `Age: ${person.age}`
@@ -123,8 +125,8 @@ const changeLayoutRef = useRef<
 
     // TABLE: 20 columns x 10 rows
     function getTablePosition(i: number) {
-      const x = (i % 20 - 9.5) * 150
-      const y = (4.5 - Math.floor(i / 20)) * 190
+      const x = (i % 20 - 9.5) * 200
+      const y = (4.5 - Math.floor(i / 20)) * 260
 
       return new THREE.Vector3(x, y, 0)
     }
@@ -282,38 +284,85 @@ const changeLayoutRef = useRef<
     }
   }, [people])
 
-  return (
-    <div className="visualization-section">
+ 
+return (
+  <div className="visualization-section">
 
-      <h2>3D Data Visualization</h2>
+    {/* Heading */}
+    <div className="viz-heading">
+      <div className="viz-heading-text">
+        <span className="viz-kicker">
+          INTERACTIVE DATA
+        </span>
 
-      <div className="layout-buttons">
-        {(['table', 'sphere', 'helix', 'grid'] as Layout[]).map(
-          (type) => (
-            <button
-              key={type}
-              className={layout === type ? 'active' : ''}
-             onClick={() => changeLayoutRef.current?.(type)}
-            >
-              {type.toUpperCase()}
-            </button>
-          )
-        )}
+        <h2 className="viz-title">
+          Explore Your Data
+        </h2>
+
+        <p className="viz-subtitle">
+          Choose a view and explore your data in 3D.
+        </p>
       </div>
 
-      <div
-        ref={containerRef}
-        className="three-container"
-      />
-
-      <p>
-        Total 3D tiles: {Math.min(people.length, 200)}
-      </p>
-
-      {people.length > 200 && (
-        <p>Only the first 200 records are displayed.</p>
-      )}
-
+      <div className="viz-count-badge">
+        <span className="viz-count-dot" />
+        {Math.min(people.length, 200)} profiles
+      </div>
     </div>
-  )
+
+    {/* Periodic Table */}
+    <div
+      ref={containerRef}
+      className="three-container"
+    />
+
+    {/* Assignment Layout Buttons */}
+    <div className="viz-layout-selector">
+      {([
+        {
+          type: 'table',
+          title: 'TABLE'
+        },
+        {
+          type: 'sphere',
+          title: 'SPHERE'
+        },
+        {
+          type: 'helix',
+          title: 'HELIX'
+        },
+        {
+          type: 'grid',
+          title: 'GRID'
+        }
+      ] as const).map((option) => (
+        <button
+          key={option.type}
+          className={`viz-layout-btn ${
+            layout === option.type ? 'active' : ''
+          }`}
+          onClick={() =>
+            changeLayoutRef.current?.(option.type)
+          }
+          aria-pressed={layout === option.type}
+        >
+          {option.title}
+        </button>
+      ))}
+    </div>
+
+    {/* Tile Information */}
+    <p className="viz-total">
+      Total 3D tiles: {Math.min(people.length, 200)}
+    </p>
+
+    {people.length > 200 && (
+      <p className="viz-total">
+        Only the first 200 records are displayed.
+      </p>
+    )}
+
+  </div>
+)
+
 }
